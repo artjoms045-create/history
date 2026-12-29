@@ -1,0 +1,51 @@
+package dev.history.client;
+
+import net.fabricmc.loader.api.FabricLoader;
+
+import java.io.IOException;
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Properties;
+
+public enum Settings {
+    WATERMARK("Ватермарка", true),
+    NAME("Ник", true),
+    FPS("FPS", true),
+    PING("Пинг", true),
+    COORDS("Координаты", false);
+
+    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("history.properties");
+
+    public final String title;
+    public boolean enabled;
+
+    Settings(String title, boolean enabled) {
+        this.title = title;
+        this.enabled = enabled;
+    }
+
+    public static void load() {
+        if (!Files.exists(FILE)) return;
+        Properties p = new Properties();
+        try (Reader in = Files.newBufferedReader(FILE)) {
+            p.load(in);
+        } catch (IOException e) {
+            return;
+        }
+        for (Settings s : values()) {
+            s.enabled = Boolean.parseBoolean(p.getProperty(s.name(), String.valueOf(s.enabled)));
+        }
+    }
+
+    public static void save() {
+        Properties p = new Properties();
+        for (Settings s : values()) p.setProperty(s.name(), String.valueOf(s.enabled));
+        try (Writer out = Files.newBufferedWriter(FILE)) {
+            p.store(out, "history");
+        } catch (IOException e) {
+            System.err.println("history: не удалось сохранить настройки: " + e.getMessage());
+        }
+    }
+}
