@@ -5,6 +5,9 @@ import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.PlayerListEntry;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public final class Watermark {
     // Цвета в формате 0xAARRGGBB
     private static final int BACKGROUND = 0xE0101014;
@@ -21,12 +24,21 @@ public final class Watermark {
                 || client.getDebugHud().shouldShowDebugHud()) return;
 
         TextRenderer font = client.textRenderer;
+
+        if (Settings.COORDS.enabled) {
+            String coords = String.format("XYZ: %d %d %d", client.player.getBlockX(),
+                    client.player.getBlockY(), client.player.getBlockZ());
+            int coordsY = Settings.WATERMARK.enabled ? Y + HEIGHT + 3 : Y;
+            roundedRect(context, X, coordsY, font.getWidth(coords) + PADDING * 2, HEIGHT, BACKGROUND);
+            context.drawText(font, coords, X + PADDING, coordsY + 5, TEXT, false);
+        }
+        if (!Settings.WATERMARK.enabled) return;
+
         String title = "history";
-        String[] parts = {
-                client.getSession().getUsername(),
-                client.getCurrentFps() + " fps",
-                ping(client) + " ms"
-        };
+        List<String> parts = new ArrayList<>();
+        if (Settings.NAME.enabled) parts.add(client.getSession().getUsername());
+        if (Settings.FPS.enabled) parts.add(client.getCurrentFps() + " fps");
+        if (Settings.PING.enabled) parts.add(ping(client) + " ms");
 
         int width = PADDING * 2 + font.getWidth(title);
         for (String part : parts) width += GAP * 2 + 1 + font.getWidth(part);
