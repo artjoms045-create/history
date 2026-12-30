@@ -5,6 +5,7 @@
   "name": "history",
   "description": "history visuals",
   "environment": "client",
+  "mixins": ["history.mixins.json"],
   "entrypoints": { "client": ["dev.history.client.HistoryClient"] },
   "depends": {
     "fabricloader": ">=0.18.0",
