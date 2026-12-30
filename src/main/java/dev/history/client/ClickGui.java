@@ -8,58 +8,104 @@ import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
 public class ClickGui extends Screen {
-    private static final int W = 140, HEADER = 22, ROW = 18;
+    private static final int W = 112, HEADER = 22, ROW = 18, GAP = 8;
+    private static final int PURPLE = 0xFF8B5CF6, BLUE = 0xFF38BDF8;
+
+    private static final String[] TITLES = {"HUD", "Визуалы", "Утилиты"};
+    // null в колонке "Визуалы" это переключатель растяга
+    private static final Settings[][] COLUMNS = {
+            {Settings.WATERMARK, Settings.NAME, Settings.FPS, Settings.PING, Settings.COORDS,
+                    Settings.TARGET_HUD, Settings.ARMOR_HUD},
+            {Settings.TARGET_ESP, Settings.NIGHT_VISION, null},
+            {Settings.SPRINT, Settings.ITEM_SCROLLER}
+    };
 
     public ClickGui() {
         super(Text.literal("history"));
     }
 
     private int left() {
-        return (width - W) / 2;
+        return (width - (W * COLUMNS.length + GAP * (COLUMNS.length - 1))) / 2;
     }
 
     private int top() {
-        return (height - HEADER - ROW * (Settings.values().length + 1)) / 2;
+        int rows = 0;
+        for (Settings[] column : COLUMNS) rows = Math.max(rows, column.length);
+        return (height - HEADER - ROW * rows) / 2;
     }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        int x = left(), y = top();
-        context.fill(x, y, x + W, y + HEADER, 0xF0101014);
-        context.fill(x, y + HEADER - 2, x + W, y + HEADER, 0xFF8B5CF6);
-        context.drawCenteredTextWithShadow(textRenderer, "history", x + W / 2, y + 6, 0xFFFFFFFF);
+        context.fillGradient(0, 0, width, height, 0x662E1065, 0x660C4A6E);
+        int y = top();
+        context.drawCenteredTextWithShadow(textRenderer, "history", width / 2, y - 16, wave(0));
 
-        int rowY = y + HEADER;
-        for (Settings s : Settings.values()) {
-            boolean hover = mouseX >= x && mouseX < x + W && mouseY >= rowY && mouseY < rowY + ROW;
-            context.fill(x, rowY, x + W, rowY + ROW, hover ? 0xF0262630 : 0xF018181E);
-            context.drawText(textRenderer, s.title, x + 8, rowY + 5, s.enabled ? 0xFFFFFFFF : 0xFF777780, false);
-            context.fill(x + W - 16, rowY + 5, x + W - 8, rowY + 13, s.enabled ? 0xFF38BDF8 : 0xFF3F3F46);
-            rowY += ROW;
+        for (int c = 0; c < COLUMNS.length; c++) {
+            int x = left() + c * (W + GAP);
+            int bottom = y + HEADER + ROW * COLUMNS[c].length + 4;
+
+            // градиентная рамка и тёмная середина
+            gradient(context, x - 1, y - 1, W + 2, bottom - y + 2);
+            context.fill(x, y + HEADER, x + W, bottom, 0xF2121018);
+            context.drawCenteredTextWithShadow(textRenderer, TITLES[c], x + W / 2, y + 7, 0xFFFFFFFF);
+
+            int rowY = y + HEADER + 2;
+            for (Settings s : COLUMNS[c]) {
+                boolean on = s == null ? Aspect.current != Aspect.OFF : s.enabled;
+                String title = s == null ? "Растяг: " + Aspect.current.title : s.title;
+                if (mouseX >= x && mouseX < x + W && mouseY >= rowY && mouseY < rowY + ROW) {
+                    context.fill(x + 2, rowY, x + W - 2, rowY + ROW, 0x408B5CF6);
+                }
+                context.drawText(textRenderer, title, x + 6, rowY + 5, on ? 0xFFFFFFFF : 0xFF8A879A, false);
+                if (s != null) toggle(context, x + W - 20, rowY + 5, on);
+                rowY += ROW;
+            }
         }
+    }
 
-        boolean hover = mouseX >= x && mouseX < x + W && mouseY >= rowY && mouseY < rowY + ROW;
-        context.fill(x, rowY, x + W, rowY + ROW, hover ? 0xF0262630 : 0xF018181E);
-        context.drawText(textRenderer, "Растяг: " + Aspect.current.title, x + 8, rowY + 5,
-                Aspect.current == Aspect.OFF ? 0xFF777780 : 0xFFFFFFFF, false);
+    private void toggle(DrawContext context, int x, int y, boolean on) {
+        if (on) gradient(context, x, y, 15, 8);
+        else context.fill(x, y, x + 15, y + 8, 0xFF34313F);
+        int knob = on ? x + 8 : x + 1;
+        context.fill(knob, y + 1, knob + 6, y + 7, 0xFFFFFFFF);
+    }
+
+    // горизонтальный фиолетово-голубой градиент
+    private void gradient(DrawContext context, int x, int y, int w, int h) {
+        for (int i = 0; i < w; i++) {
+            context.fill(x + i, y, x + i + 1, y + h, mix((double) i / Math.max(1, w - 1)));
+        }
+    }
+
+    private static int wave(int offset) {
+        return mix((Math.sin(System.currentTimeMillis() / 400.0 + offset) + 1) / 2);
+    }
+
+    private static int mix(double t) {
+        int result = 0xFF000000;
+        for (int shift = 0; shift <= 16; shift += 8) {
+            int from = (PURPLE >> shift) & 0xFF;
+            int to = (BLUE >> shift) & 0xFF;
+            result |= (int) (from + (to - from) * t) << shift;
+        }
+        return result;
     }
 
     @Override
     public boolean mouseClicked(Click click, boolean doubled) {
-        int x = left(), rowY = top() + HEADER;
         if (click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
-            for (Settings s : Settings.values()) {
-                if (click.x() >= x && click.x() < x + W && click.y() >= rowY && click.y() < rowY + ROW) {
-                    s.enabled = !s.enabled;
-                    Settings.save();
-                    return true;
+            for (int c = 0; c < COLUMNS.length; c++) {
+                int x = left() + c * (W + GAP);
+                int rowY = top() + HEADER + 2;
+                for (Settings s : COLUMNS[c]) {
+                    if (click.x() >= x && click.x() < x + W && click.y() >= rowY && click.y() < rowY + ROW) {
+                        if (s == null) Aspect.next();
+                        else s.enabled = !s.enabled;
+                        Settings.save();
+                        return true;
+                    }
+                    rowY += ROW;
                 }
-                rowY += ROW;
-            }
-            if (click.x() >= x && click.x() < x + W && click.y() >= rowY && click.y() < rowY + ROW) {
-                Aspect.next();
-                Settings.save();
-                return true;
             }
         }
         return super.mouseClicked(click, doubled);
