@@ -19,7 +19,8 @@ public enum Settings {
     NIGHT_VISION("Ночное зрение", false),
     TARGET_ESP("Target ESP", false),
     TARGET_HUD("Target HUD", true),
-    ARMOR_HUD("Armor HUD", true);
+    ARMOR_HUD("Armor HUD", true),
+    ITEM_SCROLLER("Item Scroller", true);
 
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("history.properties");
 
