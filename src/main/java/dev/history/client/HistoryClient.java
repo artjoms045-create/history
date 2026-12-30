@@ -23,6 +23,11 @@ public class HistoryClient implements ClientModInitializer {
             }
         });
 
+        ClientTickEvents.END_CLIENT_TICK.register(Features::tick);
+
+        HudElementRegistry.addLast(Identifier.of("history", "features"),
+                (context, tickCounter) -> Features.renderHud(context));
+
         HudElementRegistry.addLast(Identifier.of("history", "watermark"),
                 (context, tickCounter) -> Watermark.render(context));
     }
