@@ -14,6 +14,7 @@ public class HistoryClient implements ClientModInitializer {
     public void onInitializeClient() {
         Settings.load();
         ItemScroller.register();
+        JumpCircles.register();
 
         KeyBinding openGui = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.history.gui", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, KeyBinding.Category.MISC));

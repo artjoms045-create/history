@@ -20,7 +20,8 @@ public enum Settings {
     TARGET_ESP("Target ESP", false),
     TARGET_HUD("Target HUD", true),
     ARMOR_HUD("Armor HUD", true),
-    ITEM_SCROLLER("Item Scroller", true);
+    ITEM_SCROLLER("Item Scroller", true),
+    JUMP_CIRCLES("Jump Circles", true);
 
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("history.properties");
 
@@ -45,6 +46,15 @@ public enum Settings {
         } catch (IllegalArgumentException e) {
             Aspect.current = Aspect.OFF;
         }
+        for (HudPos h : HudPos.values()) {
+            try {
+                h.dx = Integer.parseInt(p.getProperty(h.name() + ".dx", "0"));
+                h.dy = Integer.parseInt(p.getProperty(h.name() + ".dy", "0"));
+            } catch (NumberFormatException e) {
+                h.dx = 0;
+                h.dy = 0;
+            }
+        }
         for (Settings s : values()) {
             s.enabled = Boolean.parseBoolean(p.getProperty(s.name(), String.valueOf(s.enabled)));
         }
@@ -54,6 +64,10 @@ public enum Settings {
         Properties p = new Properties();
         for (Settings s : values()) p.setProperty(s.name(), String.valueOf(s.enabled));
         p.setProperty("aspect", Aspect.current.name());
+        for (HudPos h : HudPos.values()) {
+            p.setProperty(h.name() + ".dx", String.valueOf(h.dx));
+            p.setProperty(h.name() + ".dy", String.valueOf(h.dy));
+        }
         try (Writer out = Files.newBufferedWriter(FILE)) {
             p.store(out, "history");
         } catch (IOException e) {

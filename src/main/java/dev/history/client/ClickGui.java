@@ -16,7 +16,7 @@ public class ClickGui extends Screen {
     private static final Settings[][] COLUMNS = {
             {Settings.WATERMARK, Settings.NAME, Settings.FPS, Settings.PING, Settings.COORDS,
                     Settings.TARGET_HUD, Settings.ARMOR_HUD},
-            {Settings.TARGET_ESP, Settings.NIGHT_VISION, null},
+            {Settings.JUMP_CIRCLES, Settings.TARGET_ESP, Settings.NIGHT_VISION, null},
             {Settings.SPRINT, Settings.ITEM_SCROLLER}
     };
 
@@ -32,6 +32,17 @@ public class ClickGui extends Screen {
         int rows = 0;
         for (Settings[] column : COLUMNS) rows = Math.max(rows, column.length);
         return (height - HEADER - ROW * rows) / 2;
+    }
+
+    private int buttonY() {
+        int rows = 0;
+        for (Settings[] column : COLUMNS) rows = Math.max(rows, column.length);
+        return top() + HEADER + ROW * rows + 12;
+    }
+
+    private boolean overButton(double mouseX, double mouseY) {
+        int x = (width - W) / 2, y = buttonY();
+        return mouseX >= x && mouseX < x + W && mouseY >= y && mouseY < y + ROW;
     }
 
     @Override
@@ -61,6 +72,11 @@ public class ClickGui extends Screen {
                 rowY += ROW;
             }
         }
+
+        int bx = (width - W) / 2, by = buttonY();
+        gradient(context, bx - 1, by - 1, W + 2, ROW + 2);
+        if (!overButton(mouseX, mouseY)) context.fill(bx, by, bx + W, by + ROW, 0xF2121018);
+        context.drawCenteredTextWithShadow(textRenderer, "Двигать худ", width / 2, by + 5, 0xFFFFFFFF);
     }
 
     private void toggle(DrawContext context, int x, int y, boolean on) {
@@ -94,6 +110,10 @@ public class ClickGui extends Screen {
     @Override
     public boolean mouseClicked(Click click, boolean doubled) {
         if (click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+            if (overButton(click.x(), click.y())) {
+                client.setScreen(new HudEditor());
+                return true;
+            }
             for (int c = 0; c < COLUMNS.length; c++) {
                 int x = left() + c * (W + GAP);
                 int rowY = top() + HEADER + 2;
