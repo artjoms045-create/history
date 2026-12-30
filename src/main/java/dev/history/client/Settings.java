@@ -21,7 +21,10 @@ public enum Settings {
     TARGET_HUD("Target HUD", true),
     ARMOR_HUD("Armor HUD", true),
     ITEM_SCROLLER("Item Scroller", true),
-    JUMP_CIRCLES("Jump Circles", true);
+    JUMP_CIRCLES("Jump Circles", true),
+    NO_PARTICLES("Партиклы", false),
+    NO_EXPLOSIONS("Взрывы", false),
+    NO_POTIONS("Зелья", false);
 
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("history.properties");
 

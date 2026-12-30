@@ -10,6 +10,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.particle.ParticleTypes;
 
 public final class Features {
+    // чтобы Removals не убирал наши искорки
+    public static boolean ownParticles;
     private static LivingEntity target;
     private static long targetSeen;
     private static int ticks;
@@ -66,6 +68,7 @@ public final class Features {
     private static void esp(MinecraftClient client) {
         double radius = target.getWidth() * 0.8;
         double height = (Math.sin(ticks / 6.0) + 1) / 2 * target.getHeight();
+        ownParticles = true;
         for (int i = 0; i < 2; i++) {
             double angle = ticks / 3.0 + i * Math.PI;
             client.world.addParticleClient(ParticleTypes.ELECTRIC_SPARK,
@@ -74,6 +77,7 @@ public final class Features {
                     target.getZ() + Math.sin(angle) * radius,
                     0, 0, 0);
         }
+        ownParticles = false;
     }
 
     public static void renderHud(DrawContext context) {
@@ -87,8 +91,8 @@ public final class Features {
 
     private static void armor(MinecraftClient client, DrawContext context) {
         EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
-        int x = context.getScaledWindowWidth() / 2 + 10;
-        int y = context.getScaledWindowHeight() - 72;
+        int x = HudPos.ARMOR.x(context.getScaledWindowWidth());
+        int y = HudPos.ARMOR.y(context.getScaledWindowHeight());
         for (EquipmentSlot slot : slots) {
             ItemStack stack = client.player.getEquippedStack(slot);
             if (!stack.isEmpty()) {
@@ -100,8 +104,8 @@ public final class Features {
     }
 
     private static void targetHud(MinecraftClient client, DrawContext context) {
-        int x = context.getScaledWindowWidth() / 2 + 20;
-        int y = context.getScaledWindowHeight() / 2 + 20;
+        int x = HudPos.TARGET.x(context.getScaledWindowWidth());
+        int y = HudPos.TARGET.y(context.getScaledWindowHeight());
         float health = target.getHealth();
         float part = Math.max(0f, Math.min(1f, health / target.getMaxHealth()));
 

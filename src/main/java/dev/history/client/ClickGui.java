@@ -8,16 +8,17 @@ import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
 public class ClickGui extends Screen {
-    private static final int W = 112, HEADER = 22, ROW = 18, GAP = 8;
+    private static final int W = 104, HEADER = 22, ROW = 18, GAP = 8;
     private static final int PURPLE = 0xFF8B5CF6, BLUE = 0xFF38BDF8;
 
-    private static final String[] TITLES = {"HUD", "Визуалы", "Утилиты"};
+    private static final String[] TITLES = {"HUD", "Визуалы", "Утилиты", "Removals"};
     // null в колонке "Визуалы" это переключатель растяга
     private static final Settings[][] COLUMNS = {
             {Settings.WATERMARK, Settings.NAME, Settings.FPS, Settings.PING, Settings.COORDS,
                     Settings.TARGET_HUD, Settings.ARMOR_HUD},
             {Settings.JUMP_CIRCLES, Settings.TARGET_ESP, Settings.NIGHT_VISION, null},
-            {Settings.SPRINT, Settings.ITEM_SCROLLER}
+            {Settings.SPRINT, Settings.ITEM_SCROLLER},
+            {Settings.NO_PARTICLES, Settings.NO_EXPLOSIONS, Settings.NO_POTIONS}
     };
 
     public ClickGui() {
