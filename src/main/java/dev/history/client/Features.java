@@ -87,8 +87,8 @@ public final class Features {
 
     private static void armor(MinecraftClient client, DrawContext context) {
         EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
-        int x = context.getScaledWindowWidth() / 2 + 10;
-        int y = context.getScaledWindowHeight() - 72;
+        int x = HudPos.ARMOR.x(context.getScaledWindowWidth());
+        int y = HudPos.ARMOR.y(context.getScaledWindowHeight());
         for (EquipmentSlot slot : slots) {
             ItemStack stack = client.player.getEquippedStack(slot);
             if (!stack.isEmpty()) {
@@ -100,8 +100,8 @@ public final class Features {
     }
 
     private static void targetHud(MinecraftClient client, DrawContext context) {
-        int x = context.getScaledWindowWidth() / 2 + 20;
-        int y = context.getScaledWindowHeight() / 2 + 20;
+        int x = HudPos.TARGET.x(context.getScaledWindowWidth());
+        int y = HudPos.TARGET.y(context.getScaledWindowHeight());
         float health = target.getHealth();
         float part = Math.max(0f, Math.min(1f, health / target.getMaxHealth()));
 

@@ -16,7 +16,7 @@ public final class Watermark {
     private static final int TEXT = 0xFFE5E7EB;
     private static final int SEPARATOR = 0xFF4B5563;
 
-    private static final int X = 6, Y = 6, HEIGHT = 17, PADDING = 7, GAP = 6;
+    private static final int HEIGHT = 17, PADDING = 7, GAP = 6;
 
     public static void render(DrawContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
@@ -28,9 +28,11 @@ public final class Watermark {
         if (Settings.COORDS.enabled) {
             String coords = String.format("XYZ: %d %d %d", client.player.getBlockX(),
                     client.player.getBlockY(), client.player.getBlockZ());
-            int coordsY = Settings.WATERMARK.enabled ? Y + HEIGHT + 3 : Y;
-            roundedRect(context, X, coordsY, font.getWidth(coords) + PADDING * 2, HEIGHT, BACKGROUND);
-            context.drawText(font, coords, X + PADDING, coordsY + 5, TEXT, false);
+            HudPos.COORDS.width = font.getWidth(coords) + PADDING * 2;
+            int coordsX = HudPos.COORDS.x(context.getScaledWindowWidth());
+            int coordsY = HudPos.COORDS.y(context.getScaledWindowHeight());
+            roundedRect(context, coordsX, coordsY, font.getWidth(coords) + PADDING * 2, HEIGHT, BACKGROUND);
+            context.drawText(font, coords, coordsX + PADDING, coordsY + 5, TEXT, false);
         }
         if (!Settings.WATERMARK.enabled) return;
 
@@ -43,10 +45,13 @@ public final class Watermark {
         int width = PADDING * 2 + font.getWidth(title);
         for (String part : parts) width += GAP * 2 + 1 + font.getWidth(part);
 
-        roundedRect(context, X, Y, width, HEIGHT, BACKGROUND);
+        HudPos.WATERMARK.width = width;
+        int left = HudPos.WATERMARK.x(context.getScaledWindowWidth());
+        int top = HudPos.WATERMARK.y(context.getScaledWindowHeight());
+        roundedRect(context, left, top, width, HEIGHT, BACKGROUND);
 
-        int textY = Y + 5;
-        int x = X + PADDING;
+        int textY = top + 5;
+        int x = left + PADDING;
 
         // Название с переливающимся градиентом
         for (int i = 0; i < title.length(); i++) {
@@ -58,7 +63,7 @@ public final class Watermark {
 
         for (String part : parts) {
             x += GAP;
-            context.fill(x, Y + 4, x + 1, Y + HEIGHT - 4, SEPARATOR);
+            context.fill(x, top + 4, x + 1, top + HEIGHT - 4, SEPARATOR);
             x += 1 + GAP;
             context.drawText(font, part, x, textY, TEXT, false);
             x += font.getWidth(part);
