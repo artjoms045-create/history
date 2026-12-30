@@ -34,6 +34,11 @@ public enum Settings {
         } catch (IOException e) {
             return;
         }
+        try {
+            Aspect.current = Aspect.valueOf(p.getProperty("aspect", "OFF"));
+        } catch (IllegalArgumentException e) {
+            Aspect.current = Aspect.OFF;
+        }
         for (Settings s : values()) {
             s.enabled = Boolean.parseBoolean(p.getProperty(s.name(), String.valueOf(s.enabled)));
         }
@@ -42,6 +47,7 @@ public enum Settings {
     public static void save() {
         Properties p = new Properties();
         for (Settings s : values()) p.setProperty(s.name(), String.valueOf(s.enabled));
+        p.setProperty("aspect", Aspect.current.name());
         try (Writer out = Files.newBufferedWriter(FILE)) {
             p.store(out, "history");
         } catch (IOException e) {

@@ -19,7 +19,7 @@ public class ClickGui extends Screen {
     }
 
     private int top() {
-        return (height - HEADER - ROW * Settings.values().length) / 2;
+        return (height - HEADER - ROW * (Settings.values().length + 1)) / 2;
     }
 
     @Override
@@ -37,6 +37,11 @@ public class ClickGui extends Screen {
             context.fill(x + W - 16, rowY + 5, x + W - 8, rowY + 13, s.enabled ? 0xFF38BDF8 : 0xFF3F3F46);
             rowY += ROW;
         }
+
+        boolean hover = mouseX >= x && mouseX < x + W && mouseY >= rowY && mouseY < rowY + ROW;
+        context.fill(x, rowY, x + W, rowY + ROW, hover ? 0xF0262630 : 0xF018181E);
+        context.drawText(textRenderer, "Растяг: " + Aspect.current.title, x + 8, rowY + 5,
+                Aspect.current == Aspect.OFF ? 0xFF777780 : 0xFFFFFFFF, false);
     }
 
     @Override
@@ -50,6 +55,11 @@ public class ClickGui extends Screen {
                     return true;
                 }
                 rowY += ROW;
+            }
+            if (click.x() >= x && click.x() < x + W && click.y() >= rowY && click.y() < rowY + ROW) {
+                Aspect.next();
+                Settings.save();
+                return true;
             }
         }
         return super.mouseClicked(click, doubled);
