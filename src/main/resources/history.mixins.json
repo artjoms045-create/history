@@ -2,6 +2,6 @@
   "required": true,
   "package": "dev.history.client.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["GameRendererMixin", "HandledScreenAccessor"],
+  "client": ["GameRendererMixin", "HandledScreenAccessor", "ParticleManagerMixin", "StatusEffectFogMixin"],
   "injectors": { "defaultRequire": 1 }
 }
