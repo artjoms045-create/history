@@ -16,7 +16,7 @@ public class ClickGui extends Screen {
     private static final Settings[][] COLUMNS = {
             {Settings.WATERMARK, Settings.NAME, Settings.FPS, Settings.PING, Settings.COORDS,
                     Settings.TARGET_HUD, Settings.ARMOR_HUD, Settings.EFFECTS, Settings.COUNTER},
-            {Settings.JUMP_CIRCLES, Settings.TARGET_ESP, Settings.NIGHT_VISION, null},
+            {Settings.JUMP_CIRCLES, Settings.TARGET_ESP, Settings.NIGHT_VISION, null, Settings.CROSSHAIR, Settings.HITMARKER},
             {Settings.SPRINT, Settings.ITEM_SCROLLER, Settings.ZOOM},
             {Settings.NO_PARTICLES, Settings.NO_EXPLOSIONS, Settings.NO_POTIONS}
     };
@@ -70,6 +70,7 @@ public class ClickGui extends Screen {
             for (Settings s : COLUMNS[c]) {
                 boolean on = s == null ? Aspect.current != Aspect.OFF : s.enabled;
                 String title = s == null ? "Растяг: " + Aspect.current.title : s.title;
+                if (s == Settings.CROSSHAIR) title += " (" + Crosshair.sizeName() + ")";
                 if (mouseX >= x && mouseX < x + W && mouseY >= rowY && mouseY < rowY + ROW) {
                     context.fill(x + 2, rowY, x + W - 2, rowY + ROW, 0x408B5CF6);
                 }
@@ -136,6 +137,22 @@ public class ClickGui extends Screen {
                     if (click.x() >= x && click.x() < x + W && click.y() >= rowY && click.y() < rowY + ROW) {
                         if (s == null) Aspect.next();
                         else s.enabled = !s.enabled;
+                        Settings.save();
+                        return true;
+                    }
+                    rowY += ROW;
+                }
+            }
+        }
+        // правый клик по прицелу меняет размер
+        if (click.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+            for (int c = 0; c < COLUMNS.length; c++) {
+                int x = left() + c * (W + GAP);
+                int rowY = top() + HEADER + 2;
+                for (Settings s : COLUMNS[c]) {
+                    if (s == Settings.CROSSHAIR && click.x() >= x && click.x() < x + W
+                            && click.y() >= rowY && click.y() < rowY + ROW) {
+                        Crosshair.size = (Crosshair.size + 1) % 3;
                         Settings.save();
                         return true;
                     }
