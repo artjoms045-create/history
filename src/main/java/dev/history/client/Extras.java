@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class Extras {
-    private static final float ZOOM = 4f;
+    private static final float ZOOM = 8f;
     private static KeyBinding zoomKey;
     private static float zoom = 1f;
     private static long lastZoomFrame;
