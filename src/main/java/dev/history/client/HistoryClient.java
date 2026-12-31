@@ -13,6 +13,9 @@ public class HistoryClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Settings.load();
+        Extras.register();
+        HudElementRegistry.addLast(Identifier.of("history", "extras"),
+                (context, tickCounter) -> Extras.renderHud(context));
         ItemScroller.register();
         JumpCircles.register();
 

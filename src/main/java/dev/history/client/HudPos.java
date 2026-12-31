@@ -4,11 +4,13 @@ public enum HudPos {
     WATERMARK("Ватермарка", 160, 17),
     COORDS("Координаты", 100, 17),
     ARMOR("Armor HUD", 72, 16),
-    TARGET("Target HUD", 140, 44);
+    TARGET("Target HUD", 140, 44),
+    EFFECTS("Список зелий", 110, 28),
+    COUNTER("Счётчик", 124, 20);
 
     public final String title;
     public int width;
-    public final int height;
+    public int height;
     // смещение от стандартного места
     public int dx, dy;
 
@@ -20,7 +22,7 @@ public enum HudPos {
 
     private int baseX(int screenW) {
         return switch (this) {
-            case WATERMARK, COORDS -> 6;
+            case WATERMARK, COORDS, EFFECTS, COUNTER -> 6;
             case ARMOR -> screenW / 2 + 10;
             case TARGET -> screenW / 2 + 20;
         };
@@ -32,6 +34,8 @@ public enum HudPos {
             case COORDS -> 26;
             case ARMOR -> screenH - 72;
             case TARGET -> screenH / 2 + 20;
+            case EFFECTS -> 48;
+            case COUNTER -> screenH / 2 + 50;
         };
     }
 

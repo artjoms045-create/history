@@ -24,7 +24,10 @@ public enum Settings {
     JUMP_CIRCLES("Jump Circles", true),
     NO_PARTICLES("Партиклы", false),
     NO_EXPLOSIONS("Взрывы", false),
-    NO_POTIONS("Зелья", false);
+    NO_POTIONS("Зелья", false),
+    ZOOM("Зум (C)", true),
+    EFFECTS("Список зелий", true),
+    COUNTER("Счётчик", true);
 
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("history.properties");
 
@@ -58,6 +61,9 @@ public enum Settings {
                 h.dy = 0;
             }
         }
+        for (CountedItem c : CountedItem.values()) {
+            c.enabled = Boolean.parseBoolean(p.getProperty("item." + c.name(), "true"));
+        }
         for (Settings s : values()) {
             s.enabled = Boolean.parseBoolean(p.getProperty(s.name(), String.valueOf(s.enabled)));
         }
@@ -71,6 +77,7 @@ public enum Settings {
             p.setProperty(h.name() + ".dx", String.valueOf(h.dx));
             p.setProperty(h.name() + ".dy", String.valueOf(h.dy));
         }
+        for (CountedItem c : CountedItem.values()) p.setProperty("item." + c.name(), String.valueOf(c.enabled));
         try (Writer out = Files.newBufferedWriter(FILE)) {
             p.store(out, "history");
         } catch (IOException e) {
