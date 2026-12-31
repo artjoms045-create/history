@@ -4,7 +4,7 @@ public enum HudPos {
     WATERMARK("Ватермарка", 160, 17),
     COORDS("Координаты", 100, 17),
     ARMOR("Armor HUD", 72, 16),
-    TARGET("Target HUD", 120, 34);
+    TARGET("Target HUD", 140, 44);
 
     public final String title;
     public int width;

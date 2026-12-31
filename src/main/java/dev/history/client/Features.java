@@ -1,6 +1,8 @@
 package dev.history.client;
 
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.PlayerSkinDrawer;
+import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
@@ -103,17 +105,78 @@ public final class Features {
         }
     }
 
+    private static LivingEntity shownTarget;
+    private static long appearedAt, lastFrame;
+    private static float shownPart, trailPart;
+
     private static void targetHud(MinecraftClient client, DrawContext context) {
         int x = HudPos.TARGET.x(context.getScaledWindowWidth());
         int y = HudPos.TARGET.y(context.getScaledWindowHeight());
+        int w = HudPos.TARGET.width, h = HudPos.TARGET.height;
         float health = target.getHealth();
         float part = Math.max(0f, Math.min(1f, health / target.getMaxHealth()));
 
-        context.fill(x, y, x + 120, y + 34, 0xE0101014);
-        context.drawText(client.textRenderer, client.textRenderer.trimToWidth(target.getName().getString(), 108),
-                x + 6, y + 6, 0xFFFFFFFF, false);
-        context.drawText(client.textRenderer, String.format("%.1f HP", health), x + 6, y + 17, 0xFFBBBBC4, false);
-        context.fill(x + 6, y + 28, x + 114, y + 31, 0xFF3F3F46);
-        context.fill(x + 6, y + 28, x + 6 + (int) (108 * part), y + 31, 0xFF8B5CF6);
+        long now = System.currentTimeMillis();
+        if (shownTarget != target || now - lastFrame > 250) {
+            shownTarget = target;
+            appearedAt = now;
+            shownPart = part;
+            trailPart = part;
+        } else {
+            float dt = now - lastFrame;
+            shownPart += (part - shownPart) * Math.min(1f, dt / 90f);
+            trailPart += (part - trailPart) * Math.min(1f, dt / 350f);
+        }
+        lastFrame = now;
+
+        // плавное "выпрыгивание" из центра
+        float t = Math.min(1f, (now - appearedAt) / 180f);
+        float scale = 0.6f + 0.4f * (1 - (1 - t) * (1 - t));
+        var matrices = context.getMatrices();
+        matrices.pushMatrix();
+        matrices.translate(x + w / 2f, y + h / 2f);
+        matrices.scale(scale, scale);
+        matrices.translate(-(x + w / 2f), -(y + h / 2f));
+
+        context.fill(x + 1, y, x + w - 1, y + h, 0xE6121018);
+        context.fill(x, y + 1, x + 1, y + h - 1, 0xE6121018);
+        context.fill(x + w - 1, y + 1, x + w, y + h - 1, 0xE6121018);
+
+        // голова: у игроков скин, у мобов буква
+        if (target instanceof AbstractClientPlayerEntity player) {
+            PlayerSkinDrawer.draw(context, player.getSkin(), x + 6, y + 6, 32);
+        } else {
+            context.fill(x + 6, y + 6, x + 38, y + 38, 0xFF2A2638);
+            String letter = client.textRenderer.trimToWidth(target.getName().getString(), 8);
+            context.drawCenteredTextWithShadow(client.textRenderer, letter, x + 22, y + 18, 0xFFFFFFFF);
+        }
+
+        context.drawText(client.textRenderer, client.textRenderer.trimToWidth(target.getName().getString(), w - 50),
+                x + 44, y + 6, 0xFFFFFFFF, false);
+        context.drawText(client.textRenderer, String.format("%.1f HP", health), x + 44, y + 19, 0xFFBBBBC4, false);
+
+        EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+        matrices.pushMatrix();
+        matrices.translate(x + w - 50, y + 17);
+        matrices.scale(0.7f, 0.7f);
+        for (int i = 0; i < slots.length; i++) {
+            ItemStack stack = target.getEquippedStack(slots[i]);
+            if (!stack.isEmpty()) context.drawItem(stack, i * 16, 0);
+        }
+        matrices.popMatrix();
+
+        int barX = x + 44, barY = y + 33, barW = w - 50;
+        context.fill(barX, barY, barX + barW, barY + 5, 0xFF2A2638);
+        context.fill(barX, barY, barX + (int) (barW * trailPart), barY + 5, 0x99FFFFFF);
+        int filled = (int) (barW * shownPart);
+        for (int i = 0; i < filled; i++) {
+            double m = (double) i / barW;
+            int r = (int) (0x8B + (0x38 - 0x8B) * m);
+            int g = (int) (0x5C + (0xBD - 0x5C) * m);
+            int b = (int) (0xF6 + (0xF8 - 0xF6) * m);
+            context.fill(barX + i, barY, barX + i + 1, barY + 5, 0xFF000000 | r << 16 | g << 8 | b);
+        }
+
+        matrices.popMatrix();
     }
 }
